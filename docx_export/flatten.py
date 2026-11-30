@@ -1,9 +1,13 @@
-# Flatten main.tex into one LaTeX file that pandoc can turn into Word: resolves
+# Flatten main.tex (or main_iadb.tex) into one LaTeX file that pandoc can turn into Word: resolves
 # \input files, replaces \ref with the numbers in main.aux, converts PDF figures to
 # PNG, numbers display equations, and lays out the exhibits after the references.
 # Used by make_docx.sh; run from a built copy of the repository.
+#   python3 flatten.py [main|iadb]
 """Flatten main.tex into a pandoc-friendly LaTeX file (run inside a built copy of the repo)."""
 import re, os, subprocess, sys
+
+MODE = sys.argv[1] if len(sys.argv) > 1 else 'main'
+STEM = {'main': 'main', 'iadb': 'main_iadb'}[MODE]
 
 def strip_comments(t):
     out=[]
@@ -28,7 +32,7 @@ def grab(t, i):
 
 # labels from main.aux
 labels={}
-for m in re.finditer(r'\\newlabel\{([^}]*)\}\{\{([^}]*)\}', open('main.aux').read()):
+for m in re.finditer(r'\\newlabel\{([^}]*)\}\{\{([^}]*)\}', open(STEM + '.aux').read()):
     labels[m.group(1)]=m.group(2)
 
 def fix_refs(t):
@@ -107,8 +111,12 @@ def render_float(f):
         out.append('{\\footnotesize %s}\n\n' % f['note'])
     return ''.join(out)
 
-src=open('main.tex').read()
-body=src[src.index('%<*body>'):src.index('%</body>')]
+src=open(STEM + '.tex').read()
+if MODE == 'main':
+    body=src[src.index('%<*body>'):src.index('%</body>')]
+else:  # main_iadb.tex: the body runs from the last %TC:endignore to the references
+    i=src.index('\\pagenumbering{arabic}')
+    body=src[src.index('%TC:endignore\n',i)+len('%TC:endignore\n'):src.index('%TC:ignore\n\n\\clearpage')]
 body=strip_comments(body)
 # pandoc drops equation numbers: write them into the display math
 def number_eq(m):
@@ -117,31 +125,59 @@ def number_eq(m):
     inner=re.sub(r'\\label\{[^}]*\}','',m.group(1)).strip()
     return '\\[ '+inner+((r' \qquad ('+num+')') if num else '')+' \\]'
 body=re.sub(r'\\begin\{equation\}(.*?)\\end\{equation\}', number_eq, body, flags=re.S)
-abstract=src[src.index('\\begin{abstract}')+len('\\begin{abstract}'):src.index('\\end{abstract}')]
-abstract=strip_comments(abstract)
-abstract=re.sub(r'\\noindent\s*\\\\','',abstract)
-title=re.search(r'\\title\{\\Large\{([^}]*)\}',src).group(1)
-th=src.index('\\thanks{'); ack,_=grab(src, th+len('\\thanks'))
-authors=[]
-am=re.search(r'\\author\{(.*?)\}\n\n',src,re.S).group(1)
-for part in am.split('\\and'):
-    name=re.sub(r'\\footnote(mark)?(\[[^\]]*\])?(\{.*\})?','',part.strip(),flags=re.S).strip()
-    fn=re.search(r'\\footnote\{([^}]*)\}',part)
-    authors.append((name, fn.group(1) if fn else None))
-aff={}
-last=None
-lines=[]
-for name,a in authors:
-    if a: last=a
-    lines.append('%s (%s)' % (name, (a or 'University of Southern California').rstrip('.')))
+def front_iadb():
+    out=[]
+    title=re.search(r'\\newcommand\{\\papertitle\}\{([^}]*)\}',src).group(1)
+    date=re.search(r'\\newcommand\{\\paperdate\}\{([^}]*)\}',src).group(1)
+    k=src.index('\\papertitle\\footnote{'); ack,_=grab(src,k+len('\\papertitle\\footnote'))
+    ack=re.sub(r'\s+',' ',strip_comments(ack)).strip()
+    notes=[]; names=[]
+    ab=src.index('% Author note 1'); ae=src.index('% Author note 2')
+    blk=src[ab:ae]
+    for m in re.finditer(r'\\footnote\{',blk):
+        txt,_=grab(blk,m.end()-1); notes.append(txt)
+        names.append(txt.split(' (')[0])
+    abst=src[src.index('\\section*{Abstract}')+len('\\section*{Abstract}'):src.index('\\noindent\\textbf{JEL codes:}')]
+    abst=re.sub(r'\\vspace\{[^}]*\}','',strip_comments(abst)).strip()
+    jel=re.search(r'\\textbf\{JEL codes:\}([^\n]*?)(\\\\)?\n',src).group(1).strip()
+    kw=re.search(r'\\textbf\{Keywords:\}([^\n]*)\n',src).group(1).strip()
+    out.append('\\section*{%s}\n\n' % title)
+    out.append(', '.join(names[:-1])+', and '+names[-1]+'\\footnote{%s}\n\n' % ack)
+    out.append('\\emph{Authors:} '+'; '.join(n.rstrip('.') for n in notes)+'.\n\n')
+    out.append(date+'\n\n')
+    out.append('\\section*{Abstract}\n\n'+abst+'\n\n')
+    out.append('\\textbf{JEL codes:} '+jel+'\n\n')
+    out.append('\\textbf{Keywords:} '+kw+'\n\n')
+    return out
 
-doc=[r'\documentclass{article}', r'\usepackage{amsmath}', macros(), r'\begin{document}']
-doc.append('\\section*{%s}\n\n' % title)
-doc.append(', '.join(n for n,_ in authors)+'\\footnote{%s}\n\n' % ack)
-for n,a in authors:
-    pass
-doc.append('\\emph{Affiliations:} '+'; '.join(lines)+'.\n\n')
-doc.append('\\textbf{Abstract.} '+abstract.strip()+'\n\n')
+if MODE == 'main':
+    abstract=src[src.index('\\begin{abstract}')+len('\\begin{abstract}'):src.index('\\end{abstract}')]
+    abstract=strip_comments(abstract)
+    abstract=re.sub(r'\\noindent\s*\\\\','',abstract)
+    title=re.search(r'\\title\{\\Large\{([^}]*)\}',src).group(1)
+    th=src.index('\\thanks{'); ack,_=grab(src, th+len('\\thanks'))
+    authors=[]
+    am=re.search(r'\\author\{(.*?)\}\n\n',src,re.S).group(1)
+    for part in am.split('\\and'):
+        name=re.sub(r'\\footnote(mark)?(\[[^\]]*\])?(\{.*\})?','',part.strip(),flags=re.S).strip()
+        fn=re.search(r'\\footnote\{([^}]*)\}',part)
+        authors.append((name, fn.group(1) if fn else None))
+    aff={}
+    last=None
+    lines=[]
+    for name,a in authors:
+        if a: last=a
+        lines.append('%s (%s)' % (name, (a or 'University of Southern California').rstrip('.')))
+
+    doc=[r'\documentclass{article}', r'\usepackage{amsmath}', macros(), r'\begin{document}']
+    doc.append('\\section*{%s}\n\n' % title)
+    doc.append(', '.join(n for n,_ in authors)+'\\footnote{%s}\n\n' % ack)
+    for n,a in authors:
+        pass
+    doc.append('\\emph{Affiliations:} '+'; '.join(lines)+'.\n\n')
+    doc.append('\\textbf{Abstract.} '+abstract.strip()+'\n\n')
+else:
+    doc=[r'\documentclass{article}', r'\usepackage{amsmath}', macros(), r'\begin{document}']+front_iadb()
 body_main=clean_inline(fix_refs(body))
 doc.append(body_main)
 doc.append('\n\nREFSPLACEHOLDER\n\n')
@@ -153,5 +189,5 @@ doc.append('\\section*{Appendix A: Additional Figures and Tables}\n')
 for f in parse_floats('figures_app.tex'): doc.append(clean_inline(fix_refs(render_float(f))))
 for f in parse_floats('tables_app.tex'): doc.append(clean_inline(fix_refs(render_float(f))))
 doc.append(r'\end{document}')
-open('main_flat.tex','w').write('\n'.join(doc))
+open(STEM + '_flat.tex','w').write('\n'.join(doc))
 print('labels',len(labels))

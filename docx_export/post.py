@@ -2,10 +2,11 @@
 # 9 pt, and schema fixes for the equation markup pandoc writes.
 import sys
 from docx import Document
-from docx.shared import Inches, Pt
+from docx.shared import Inches, Pt, RGBColor
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 src, dst = sys.argv[1], sys.argv[2]
+IADB = len(sys.argv) > 3 and sys.argv[3] == 'iadb'
 d = Document(src)
 for s in d.sections:
     s.page_width, s.page_height = Inches(8.5), Inches(11)
@@ -39,6 +40,22 @@ for t in d.tables:
                 p.paragraph_format.space_after = Pt(0)
                 for r in p.runs:
                     r.font.size = Pt(9)
+if IADB:
+    # IDB formatting instructions (Sept. 2026), except the Aptos font
+    for st in d.styles:
+        if st.style_id in ('Normal', 'BodyText', 'FirstParagraph', 'Compact'):
+            st.font.size = Pt(11)
+    by_id = {st.style_id: st for st in d.styles}
+    for sid, size, color in (('Heading1', 20, '004E72'), ('Heading2', 16, '009ADE')):
+        if sid in by_id:
+            by_id[sid].font.size = Pt(size); by_id[sid].font.color.rgb = RGBColor.from_string(color)
+    if 'FootnoteText' in by_id:
+        by_id['FootnoteText'].font.size = Pt(9)
+    for p in d.paragraphs:   # table titles: 11 pt, all caps, IDB medium blue
+        if p.text.startswith('Table ') and p.runs and p.runs[0].bold:
+            for r in p.runs:
+                r.font.size = Pt(11); r.font.all_caps = True
+                r.font.color.rgb = RGBColor.from_string('1591BC')
 # pandoc writes <m:nor/> together with <m:sty>, which the schema forbids; keep the style
 for rpr in d.element.body.iter(qn('m:rPr')):
     nor = rpr.find(qn('m:nor')); sty = rpr.find(qn('m:sty'))
