@@ -13,12 +13,18 @@
 # previous build of main.tex.
 unless ($ENV{WORDCOUNT_RUNNING}) {
     local $ENV{WORDCOUNT_RUNNING} = 1;   # the nested latexmk call skips this block
-    # Copy the main text of main.tex (between %<*body> and %</body>) into
-    # main_count_body.tex, which main_count.tex reads.
+    # Refresh the main text in main_count.tex (between %<*body> and %</body>)
+    # from main.tex, so main_count.tex always matches the manuscript.
     if (open(my $in, '<', 'main.tex')) {
         local $/; my $tex = <$in>; close $in;
-        if ($tex =~ /^%<\*body>\n(.*?)^%<\/body>/ms) {
-            if (open(my $out, '>', 'main_count_body.tex')) { print $out $1; close $out; }
+        if ($tex =~ /(^%<\*body>\n.*?^%<\/body>)/ms) {
+            my $body = $1;
+            if (open(my $cin, '<', 'main_count.tex')) {
+                my $cnt = <$cin>; close $cin;
+                my $new = $cnt;
+                $new =~ s/^%<\*body>\n.*?^%<\/body>/$body/ms;
+                if ($new ne $cnt && open(my $out, '>', 'main_count.tex')) { print $out $new; close $out; }
+            }
         }
     }
     my $line;
