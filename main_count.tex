@@ -6,7 +6,8 @@
 % Compile main.tex first: table/figure/appendix references are read from
 % main.aux (xr), and citations are resolved from a bibliography that is
 % typeset into a discarded box, so nothing from it is printed.
-% The body text is in main_body.tex, shared with main.tex.
+% The body text is copied from main.tex (between its %<*body> and %</body>
+% tags) into main_count_body.tex by latexmkrc before each build.
 % =====================================================================
 \documentclass[12pt]{article}
 \usepackage{calc}
@@ -79,7 +80,7 @@
 \begin{document}
 \pagenumbering{arabic}
 \setcounter{page}{1}
-\input{main_body}
+\input{main_count_body}   % the main text, copied from main.tex by latexmkrc
 
 % Resolve citations without printing the reference list
 \setbox0=\vbox{\bibliography{bibliography}}

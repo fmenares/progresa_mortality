@@ -13,6 +13,14 @@
 # previous build of main.tex.
 unless ($ENV{WORDCOUNT_RUNNING}) {
     local $ENV{WORDCOUNT_RUNNING} = 1;   # the nested latexmk call skips this block
+    # Copy the main text of main.tex (between %<*body> and %</body>) into
+    # main_count_body.tex, which main_count.tex reads.
+    if (open(my $in, '<', 'main.tex')) {
+        local $/; my $tex = <$in>; close $in;
+        if ($tex =~ /^%<\*body>\n(.*?)^%<\/body>/ms) {
+            if (open(my $out, '>', 'main_count_body.tex')) { print $out $1; close $out; }
+        }
+    }
     my $line;
     if (system("command -v pdftotext >/dev/null 2>&1") == 0
         && system("latexmk -pdf -silent main_count.tex >/dev/null 2>&1") == 0
