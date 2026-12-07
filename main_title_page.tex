@@ -1,0 +1,112 @@
+% =====================================================================
+% Title page of the paper (first page of main.tex): title, authors,
+% acknowledgements, abstract, keywords, JEL codes and word count.
+% Same preamble as main.tex. The front matter below is a copy of the one
+% in main.tex: update both if the title, authors or abstract change.
+% =====================================================================
+\documentclass[12pt]{article}
+\usepackage{calc}
+\usepackage{natbib}
+\usepackage{floatrow,threeparttable}
+\floatsetup[figure]{capposition=top}
+\floatsetup[table]{capposition=top}
+\usepackage{ragged2e}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs,amsfonts,dsfont}
+\usepackage[left=1in, right=1in,top=1.25in,bottom=1.25in]{geometry}
+\usepackage{multirow}
+\usepackage{bbm}
+\usepackage{lscape}
+\usepackage{xparse}
+\usepackage{xr}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs,amsfonts,dsfont}
+\usepackage{commath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[bf]{titlesec}
+\usepackage{setspace}
+\usepackage{pdflscape}
+\usepackage{bibunits}
+\usepackage[nottoc,numbib]{tocbibind}
+\defaultbibliography{bibliography.bib}
+\defaultbibliographystyle{ecta}
+\usepackage{verbatim}
+\usepackage{subfigure}
+% Subfigure labels read "Panel a: ..." (no parentheses), as in the text
+\makeatletter
+\def\thesubfigure{\alph{subfigure}}
+\def\@thesubfigure{Panel \thesubfigure:\space}
+\makeatother
+\bibliographystyle{chicago}
+\usepackage{soul}
+\usepackage{xcolor}
+\usepackage[addedmarkup=colored,deletedmarkup=sout,commandnameprefix=ifneeded]{changes}
+\setaddedmarkup{\textcolor{blue}{#1}}
+\setdeletedmarkup{\textcolor{red}{\sout{#1}}}
+\usepackage{tikz}
+\usetikzlibrary{datavisualization}
+\usetikzlibrary{datavisualization.formats.functions}
+\usetikzlibrary{decorations.pathreplacing}
+\tikzset{every picture/.style={line width=0.75pt}}
+\usepackage{colortbl}
+\usepackage[bf]{caption}
+\usepackage{enumerate}
+\usepackage[bookmarks, pdftitle={}, pdfauthor={}, colorlinks=true, linkcolor=red, citecolor=blue, urlcolor=blue]{hyperref}
+\usepackage{txfonts}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage[multiple,stable]{footmisc}
+\setlength{\footnotesep}{.1in}
+\linespread{1.25}
+\setlength{\parskip}{6pt}
+\usepackage{datetime}
+\newdateformat{monthyeardate}{\monthname[\THEMONTH], \THEYEAR}
+
+% Word count: written to wordcount.tex by latexmkrc on each compile (AEA method)
+\newcommand{\wordcount}{%
+  \IfFileExists{./wordcount.tex}{\input{./wordcount.tex}}{N/A}%
+}
+
+% Joint pre-trend F-tests for Figure 2 (written by 02_mortality.do)
+\input{tables/F2_pretrend_tests}
+% Joint pre-trend tests for Figure A.10 (written by 04_extra_robustness.do)
+\input{tables/AF10_pretrend_tests}
+
+
+\begin{document}
+%TC:ignore
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%                TITLE                %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{\Large{Do Conditional Cash Transfer Programs Reduce Mortality? Ten-Year Evidence from Mexico}
+\thanks{This version: November 2026. The authors thank Victoria Barone, Tom Buchmueller, Andrew Goodman-Bacon, and participants in the 2026 Northeastern Universities Development Conference, 10th American-European Health Economics Study Group, and 12th IRDES-LIRAES Workshop on Applied Health Economics and Policy Evaluation for valuable comments and suggestions for this version of the paper as well as for earlier versions presented at the 2022 PAA and LACEA-LAMES meetings. The authors also thank Pedro Bernal, Mathieu Pedemonte, and Natalia Testa for fruitful conversations. The opinions expressed in this paper are those of the authors and do not necessarily reflect the views of the Inter-American Development Bank, its Board of Directors, or the countries they represent. Nor does it represent the views of Mexico's Instituto Nacional de Estad\'istica y Geograf\'ia (INEGI). All data used are publicly available from INEGI. Any errors are those of the authors.}}
+
+\author{Emma Aguila\footnote{Sol Price School of Public Policy, University of Southern California.}
+\and William H.\ Dow\footnote{School of Public Health and Department of Demography, University of California, Berkeley.}
+\and Felipe Menares\footnote{Inter-American Development Bank.}
+\and Susan W.\ Parker\footnote{School of Public Policy, University of Maryland.}
+\and Jorge Peniche\footnotemark[2]
+\and Soomin Ryu\footnote{Department of Public Health, University of Missouri.}}
+
+\date{}
+\maketitle
+\vspace{-12mm}
+\thispagestyle{empty}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%               ABSTRACT              %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{abstract}
+\noindent
+This paper examines the long-term effects of Mexico's conditional cash transfer (CCT) program, \textit{Progresa}, on the mortality of adults ages 65 and older. The analysis uses vital statistics combined with administrative records on program enrollment, along with a difference-in-differences design that compares municipalities with different levels of early enrollment but similar eventual coverage. No evidence was found that earlier exposure to CCTs reduced older-adult mortality. The analysis used \textit{Progresa}'s original experimental evaluation data to examine behavioral channels and found no significant effects on older adults' labor supply and limited evidence of changes in household composition. In conclusion, there is little evidence of significant benefits in terms of mortality among older adults from \textit{Progresa}'s household-based CCT program.
+
+\noindent \\
+\noindent\textbf{Keywords:} mortality, conditional cash transfers, \textit{Progresa}, Mexico, older adults \\
+\noindent\textbf{JEL codes:} I13, I14, I15, I18
+\end{abstract}
+
+\noindent\textbf{Word count:} \wordcount
+
+
+\end{document}
