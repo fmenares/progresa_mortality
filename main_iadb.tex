@@ -1,9 +1,11 @@
+% !TEX program = lualatex
 \documentclass[11pt,letterpaper]{article}
 \PassOptionsToPackage{multiple,stable}{footmisc}
 % =====================================================================
 % IDB working paper version of main.tex. Follows the IDB "Instrucciones
 % para formato de documentos de trabajo y notas tecnicas" (Sept. 2026),
-% except the Aptos font and the placement of the main figures and tables.
+% except the placement of the main figures and tables.
+% Compile with LuaLaTeX (or XeLaTeX) to typeset in Aptos; see the font block.
 % The body text is a copy of main.tex as of November 2026: update it when the
 % main.tex text is final.
 % =====================================================================
@@ -41,6 +43,21 @@
 \usepackage{caption}
 \usepackage{enumerate}
 \usepackage{txfonts}
+% --- Font: Aptos (IDB instructions) -------------------------------------
+% Aptos needs LuaLaTeX or XeLaTeX (fontspec) and the font installed on the
+% computer (it comes with Microsoft 365; on Overleaf, set the compiler to
+% LuaLaTeX and upload the Aptos .ttf files). Without Aptos, the text falls
+% back to Carlito; under pdfLaTeX it stays in the main.tex fonts.
+\usepackage{iftex}
+\ifPDFTeX\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{Aptos}{%
+    \setmainfont{Aptos}\setsansfont{Aptos}%
+  }{%
+    \PackageWarningNoLine{main_iadb}{Aptos is not installed: using Carlito instead}%
+    \IfFontExistsTF{Carlito}{\setmainfont{Carlito}\setsansfont{Carlito}}{}%
+  }
+\fi
 \usepackage{footmisc}
 \setlength{\footnotesep}{.1in}
 \setlength{\parskip}{6pt}
@@ -112,7 +129,7 @@
 \begingroup
 \renewcommand{\thefootnote}{\fnsymbol{footnote}}
 {\fontsize{20}{24}\selectfont\bfseries\color{iadbdark}\papertitle\footnote{%
-The authors thank Victoria Barone, Tom Buchmuller, Andrew Goodman-Bacon, and participants in the 2026 Northeastern Universities Development Conference, 10th American-European Health Economics Study Group, and 12th IRDES-LIRAES Workshop on Applied Health Economics and Policy Evaluation for valuable comments and suggestions for this version of the paper as well as for earlier versions presented at the 2022 PAA and LACEA-LAMES meetings. The authors also thank Pedro Bernal, Mathieu Pedemonte, and Natalia Testa for fruitful conversations. The opinions expressed in this paper are those of the authors and do not necessarily reflect the views of the Inter-American Development Bank, its Board of Directors, or the countries they represent. Nor does it represent the views of Mexico's Instituto Nacional de Estad\'istica y Geograf\'ia (INEGI). All data used are publicly available from INEGI. Any errors are those of the authors.}\par}
+The authors thank Victoria Barone, Tom Buchmuller, Andrew Goodman-Bacon, and participants in the 2026 Northeastern Universities Development Conference, 10th American-European Health Economics Study Group, and 12th IRDES-LIRAES Workshop on Applied Health Economics and Policy Evaluation for valuable comments and suggestions for this version of the paper as well as for earlier versions presented at the 2022 PAA and LACEA-LAMES meetings. The authors also thank Pedro Bernal, Mathieu Pedemonte, and Natalia Testa for fruitful conversations. The opinions expressed in this paper are those of the authors and do not necessarily reflect the views of the Inter-American Development Bank, its Board of Directors, or the countries they represent. Nor does it represent the views of Mexico's Instituto Nacional de Estad\'istica y Geograf\'ia (INEGI). All data used are publicly available from INEGI. Any errors are those of the authors. This work used assistance from Claude Code to structure and review code routines. All AI-generated content was reviewed, edited, and validated by the authors, who take full responsibility for the integrity and accuracy of the final publication.}\par}
 \vspace{1em}
 % Author note 1: name (email); department (acronym), institution.
 {\large Emma Aguila\footnote{Emma Aguila (eaguilav@usc.edu); Sol Price School of Public Policy, University of Southern California.},

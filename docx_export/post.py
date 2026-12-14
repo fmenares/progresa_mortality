@@ -41,7 +41,17 @@ for t in d.tables:
                 for r in p.runs:
                     r.font.size = Pt(9)
 if IADB:
-    # IDB formatting instructions (Sept. 2026), except the Aptos font
+    # IDB formatting instructions (Sept. 2026), including the Aptos font
+    for st in d.styles:
+        try:
+            st.font.name = 'Aptos'
+            rpr = st.element.get_or_add_rPr()
+            rfonts = rpr.find(qn('w:rFonts'))
+            for a in ('w:asciiTheme', 'w:hAnsiTheme', 'w:eastAsiaTheme', 'w:cstheme'):
+                if rfonts is not None and rfonts.get(qn(a)) is not None:
+                    del rfonts.attrib[qn(a)]
+        except (AttributeError, ValueError):
+            pass   # numbering and table styles have no font
     for st in d.styles:
         if st.style_id in ('Normal', 'BodyText', 'FirstParagraph', 'Compact'):
             st.font.size = Pt(11)

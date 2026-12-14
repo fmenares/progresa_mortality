@@ -1,3 +1,6 @@
+# main_iadb.tex is typeset in Aptos, which needs LuaLaTeX (fontspec).
+$pdf_mode = 4 if grep { /main_iadb/ } @ARGV;
+
 # --- Word count printed in main.tex -------------------------------------
 # Mimics the AEA word-count tool, which counts the words in a PDF: build
 # main_count.tex (main body, equations and footnotes only; no title,
