@@ -44,21 +44,37 @@
 \usepackage{enumerate}
 \usepackage{txfonts}
 % --- Font: Aptos (IDB instructions) -------------------------------------
-% Aptos needs LuaLaTeX or XeLaTeX (fontspec) and the font installed on the
-% computer (it comes with Microsoft 365; on Overleaf, set the compiler to
-% LuaLaTeX and upload the Aptos .ttf files). Without Aptos, the text falls
-% back to Carlito; under pdfLaTeX it stays in the main.tex fonts.
+% Compile with LuaLaTeX (or XeLaTeX). Aptos is found in either of two ways:
+%   * the font files in a fonts/ folder next to this file (easiest on
+%     Overleaf: set the compiler to LuaLaTeX and upload Aptos.ttf,
+%     Aptos-Bold.ttf, Aptos-Italic.ttf and Aptos-Bold-Italic.ttf there), or
+%   * installed on the computer from Microsoft's Aptos download.
+% Faces are chosen by file name because the family name "Aptos" alone can
+% resolve to Aptos Display. Without Aptos the text falls back to Carlito;
+% under pdfLaTeX it stays in the main.tex fonts.
 \usepackage{iftex}
 \ifPDFTeX\else
   \usepackage{fontspec}
-  \IfFontExistsTF{Aptos}{%
-    \setmainfont{Aptos}\setsansfont{Aptos}%
-  }{%
-    \PackageWarningNoLine{main_iadb}{Aptos is not installed: using Carlito instead}%
-    \IfFontExistsTF{Carlito}{\setmainfont{Carlito}\setsansfont{Carlito}}{}%
-  }
+  \newcommand{\aptosfaces}[1]{%
+    \setmainfont{Aptos.ttf}[#1BoldFont=Aptos-Bold.ttf, ItalicFont=Aptos-Italic.ttf, BoldItalicFont=Aptos-Bold-Italic.ttf]%
+    \setsansfont{Aptos.ttf}[#1BoldFont=Aptos-Bold.ttf, ItalicFont=Aptos-Italic.ttf, BoldItalicFont=Aptos-Bold-Italic.ttf]}
+  \IfFileExists{fonts/Aptos.ttf}{\aptosfaces{Path=fonts/,}}{%
+    \IfFontExistsTF{Aptos.ttf}{\aptosfaces{}}{%
+      \PackageWarningNoLine{main_iadb}{Aptos is not installed: using Carlito instead}%
+      \IfFontExistsTF{Carlito}{\setmainfont{Carlito}\setsansfont{Carlito}}{}}}
 \fi
 \usepackage{footmisc}
+% Title-page footnote marks: Aptos has no "‖", the usual sixth symbol
+\DefineFNsymbolsTM{iadb}{%
+  \textasteriskcentered *%
+  \textdagger \dagger
+  \textdaggerdbl \ddagger
+  \textsection \mathsection
+  \textparagraph \mathparagraph
+  {\textasteriskcentered\textasteriskcentered}{**}%
+  {\textdagger\textdagger}{\dagger\dagger}%
+}
+\setfnsymbol{iadb}
 \setlength{\footnotesep}{.1in}
 \setlength{\parskip}{6pt}
 
